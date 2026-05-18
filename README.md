@@ -1,56 +1,129 @@
-# Welcome to your Expo app 👋
+# DeliveryTracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+DeliveryTracker is a React Native Expo portfolio app for live parcel delivery tracking, order management, support chat, analytics, and account preferences.
 
-## Get started
+## Features
+- Tab 1 Home: Live GPS map tracking with animated driver marker and route polyline
+- Tab 2 Orders: Searchable and filterable order list with skeleton loading
+- Tab 3 Chat: Mock AI support chat with typing indicator and 6 randomized responses
+- Tab 4 Analytics: Pure React Native bar charts and stats without any chart library
+- Tab 5 Profile: Biometric auth, push notifications, and persisted preferences
 
-1. Install dependencies
+## Tech Stack
+| Category | Technology |
+| --- | --- |
+| Framework | Expo SDK 55 managed workflow |
+| Language | TypeScript strict mode |
+| State Management | Zustand |
+| Navigation | React Navigation v6 bottom tabs |
+| Maps | react-native-maps |
+| Camera | expo-camera |
+| Auth | expo-local-authentication |
+| Notifications | expo-notifications |
+| Storage | AsyncStorage, expo-secure-store |
+| Build | EAS Build development client APK |
 
-   ```bash
-   npm install
-   ```
+## Getting Started
 
-2. Start the app
+### Prerequisites
+- Node.js 18+
+- Expo CLI
+- EAS CLI: npm install -g eas-cli
+- Expo account (free at expo.dev)
 
-   ```bash
-   npx expo start
-   ```
+### Installation
+1. git clone and cd into project
+2. npm install
+3. cp .env.example .env
 
-In the output, you'll find options to open the app in a
+### Google Maps API Key Setup
+1. Go to https://console.cloud.google.com
+2. Create a new project or select existing
+3. Go to APIs and Services > Library
+4. Enable: Maps SDK for Android, Maps SDK for iOS, Directions API
+5. Go to APIs and Services > Credentials
+6. Create API Key
+7. Restrict the key: Application restrictions > Android apps
+   Add package name: com.deliverytracker.app
+   Add your debug SHA-1 fingerprint:
+   keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android
+8. Paste the key into your .env file as EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Firebase Setup (for push notifications)
+1. Go to https://console.firebase.google.com
+2. Create project > Add Android app > package name: com.deliverytracker.app
+3. Download google-services.json
+4. Place at android/app/google-services.json
+5. This file is in .gitignore - never commit it
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Building the Dev Client APK
 
-## Get a fresh project
-
-When you're ready, run:
-
+Set EAS secret (keeps key off GitHub):
 ```bash
-npm run reset-project
+eas secret:create --scope project --name EXPO_PUBLIC_GOOGLE_MAPS_API_KEY --value YOUR_KEY
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Build:
+```bash
+eas build --platform android --profile development
+```
 
-### Other setup steps
+Download the APK link from EAS dashboard and install on your device.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### Running the App
+```bash
+npx expo start --dev-client
+```
 
-## Learn more
+Scan QR code with your phone camera (not Expo Go)
 
-To learn more about developing your project with Expo, look at the following resources:
+### Testing Without Google Maps Key
+The Home tab shows a fallback UI without crashing.
+Tabs 2 through 5 work fully without any API key.
+Run with npx expo start in Expo Go to test non-map tabs quickly.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Project Structure
+```text
+src/
+  navigation/
+    BottomTabNavigator.tsx
+  screens/
+    HomeScreen.tsx
+    OrdersScreen.tsx
+    ChatScreen.tsx
+    AnalyticsScreen.tsx
+    ProfileScreen.tsx
+  components/
+    FloatingActionButton.tsx
+    OrderCard.tsx
+    SkeletonLoader.tsx
+    StatusBadge.tsx
+    ChatBubble.tsx
+    TypingIndicator.tsx
+    BarChart.tsx
+    StatCard.tsx
+  hooks/
+    useLocation.ts
+    useOrders.ts
+    useNotifications.ts
+    useChat.ts
+  store/
+    useStore.ts
+  services/
+    notifications.ts
+    mockData.ts
+  types/
+    index.ts
+  constants/
+    theme.ts
+```
 
-## Join the community
+## Security
+- API keys are never committed to git
+- .env and google-services.json are in .gitignore
+- Google Maps key is restricted by package name and SHA-1 in Google Cloud Console
+- EAS secrets inject keys at build time only
+- expo-secure-store used for sensitive token storage
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## License
+MIT
