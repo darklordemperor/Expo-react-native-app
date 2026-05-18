@@ -1,13 +1,23 @@
 # DeliveryTracker
 
-DeliveryTracker is a React Native Expo portfolio app for live parcel delivery tracking, order management, support chat, analytics, and account preferences.
+DeliveryTracker is a React Native Expo portfolio app for live parcel delivery tracking, order management, support chat, analytics, and account preferences. The UI uses a floating icon-only bottom tab bar with the map Home action raised in the center.
+
+## Screenshots
+| Map | Chat |
+| --- | --- |
+| ![DeliveryTracker map screen](public/MapView.jpg) | ![DeliveryTracker chat screen](public/ChatView.jpg) |
+
+| Orders | Stats |
+| --- | --- |
+| ![DeliveryTracker orders screen](public/OrderView.jpg) | ![DeliveryTracker stats screen](public/StatisView.jpg) |
 
 ## Features
-- Tab 1 Home: Live GPS map tracking with animated driver marker and route polyline
-- Tab 2 Orders: Searchable and filterable order list with skeleton loading
-- Tab 3 Chat: Mock AI support chat with typing indicator and 6 randomized responses
-- Tab 4 Analytics: Pure React Native bar charts and stats without any chart library
-- Tab 5 Profile: Biometric auth, push notifications, and persisted preferences
+- Floating Navigation: Icon-only tab bar floats above the safe area with Home raised in the center
+- Left Tab Chat: Mock AI support chat with typing indicator and 6 randomized responses
+- Left Tab Stats: Pure React Native bar charts and stats without any chart library
+- Center Tab Home: Live GPS map tracking with animated driver marker and route polyline
+- Right Tab Orders: Searchable and filterable order list with skeleton loading
+- Right Tab Profile: Biometric auth, push notifications, and persisted preferences
 
 ## Tech Stack
 | Category | Technology |
@@ -15,7 +25,7 @@ DeliveryTracker is a React Native Expo portfolio app for live parcel delivery tr
 | Framework | Expo SDK 55 managed workflow |
 | Language | TypeScript strict mode |
 | State Management | Zustand |
-| Navigation | React Navigation v6 bottom tabs |
+| Navigation | React Navigation v6 bottom tabs with custom floating tab bar |
 | Maps | react-native-maps |
 | Camera | expo-camera |
 | Auth | expo-local-authentication |
@@ -78,8 +88,8 @@ npx expo start --dev-client
 Scan QR code with your phone camera (not Expo Go)
 
 ### Testing Without Google Maps Key
-The Home tab shows a fallback UI without crashing.
-Tabs 2 through 5 work fully without any API key.
+The center Home tab shows a fallback UI without crashing.
+Chat, Stats, Orders, and Profile work fully without any API key.
 Run with npx expo start in Expo Go to test non-map tabs quickly.
 
 ## Project Structure
@@ -117,6 +127,16 @@ src/
   constants/
     theme.ts
 ```
+
+## Navigation Layout
+The bottom navigation is intentionally custom instead of using `tabBarIcon` or the default tab bar.
+
+```text
+Left side       Center        Right side
+Chat  Stats     Home          Orders  Profile
+```
+
+Home is the raised center map button. The floating tab bar uses `react-native-safe-area-context` insets so it sits above device gesture/navigation areas, while scrollable screens add extra bottom clearance so content is not hidden behind the bar.
 
 ## Security
 - API keys are never committed to git

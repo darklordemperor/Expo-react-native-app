@@ -1,5 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useRef, useState } from 'react';
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -9,19 +9,22 @@ import {
   TextInput,
   TouchableOpacity,
   View,
-} from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+} from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 
-import ChatBubble from '../components/ChatBubble';
-import TypingIndicator from '../components/TypingIndicator';
-import { COLORS, FONT_SIZE, RADIUS, SPACING } from '../constants/theme';
-import { useChat } from '../hooks/useChat';
+import ChatBubble from "../components/ChatBubble";
+import TypingIndicator from "../components/TypingIndicator";
+import { COLORS, FONT_SIZE, RADIUS, SPACING } from "../constants/theme";
+import { useChat } from "../hooks/useChat";
 
 export default function ChatScreen(): React.JSX.Element {
   const scrollViewRef = useRef<ScrollView | null>(null);
   const insets = useSafeAreaInsets();
   const { messages, isBotTyping, sendMessage } = useChat();
-  const [input, setInput] = useState<string>('');
+  const [input, setInput] = useState<string>("");
   const canSend = input.trim().length > 0;
 
   useEffect(() => {
@@ -30,20 +33,23 @@ export default function ChatScreen(): React.JSX.Element {
 
   const handleSend = async (): Promise<void> => {
     try {
-      if (!canSend) {
-        return;
-      }
+      if (!canSend) return;
       const nextMessage = input;
-      setInput('');
+      setInput("");
       await sendMessage(nextMessage);
     } catch (error) {
-      console.warn('Chat send failed', error);
+      console.warn("Chat send failed", error);
     }
   };
 
   return (
-    <KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <SafeAreaView style={styles.container}>
+    // ✅ Fix 1: only apply 'padding' behavior on iOS; Android handles it via windowSoftInputMode
+    <KeyboardAvoidingView
+      style={styles.keyboard}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      {/* ✅ Fix 2: exclude bottom from SafeAreaView — we handle it manually below */}
+      <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
         <View style={styles.header}>
           <Text style={styles.title}>Delivery Support</Text>
           <View style={styles.subtitleRow}>
@@ -51,16 +57,27 @@ export default function ChatScreen(): React.JSX.Element {
             <Text style={styles.subtitle}>Typically replies instantly</Text>
           </View>
         </View>
+
         <ScrollView
           ref={scrollViewRef}
-          contentContainerStyle={[styles.messages, { paddingBottom: insets.bottom + 104 }]}
+          contentContainerStyle={[
+            styles.messages,
+            { paddingBottom: insets.bottom + 104 },
+          ]}
         >
           {messages.map((message) => (
             <ChatBubble key={message.id} message={message} />
           ))}
           <TypingIndicator isBotTyping={isBotTyping} />
         </ScrollView>
-        <View style={[styles.inputRow, { marginBottom: insets.bottom + 88 }]}>
+
+        <View
+          style={[
+            styles.inputRow,
+            // ✅ Fix 4: now that SafeAreaView excludes bottom, add inset here once — clean and correct
+            { paddingBottom: insets.bottom + 20 },
+          ]}
+        >
           <TextInput
             value={input}
             onChangeText={setInput}
@@ -72,7 +89,7 @@ export default function ChatScreen(): React.JSX.Element {
           <TouchableOpacity
             disabled={!canSend}
             onPress={() => void handleSend()}
-            style={[styles.sendButton, !canSend ? styles.sendButtonDisabled : null]}
+            style={[styles.sendButton, !canSend && styles.sendButtonDisabled]}
           >
             <Ionicons name="send" size={18} color={COLORS.white} />
           </TouchableOpacity>
@@ -99,11 +116,11 @@ const styles = StyleSheet.create({
   title: {
     color: COLORS.text,
     fontSize: FONT_SIZE.xl,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   subtitleRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
+    alignItems: "center",
+    flexDirection: "row",
     gap: SPACING.sm,
     marginTop: SPACING.xs,
   },
@@ -122,10 +139,10 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
   },
   inputRow: {
-    alignItems: 'center',
+    alignItems: "center",
     borderTopColor: COLORS.border,
     borderTopWidth: 0.5,
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: SPACING.sm,
     padding: SPACING.md,
   },
@@ -139,11 +156,11 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
   },
   sendButton: {
-    alignItems: 'center',
+    alignItems: "center",
     backgroundColor: COLORS.primary,
     borderRadius: RADIUS.full,
     height: 40,
-    justifyContent: 'center',
+    justifyContent: "center",
     width: 40,
   },
   sendButtonDisabled: {
