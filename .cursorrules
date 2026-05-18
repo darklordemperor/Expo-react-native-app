@@ -1,0 +1,10 @@
+- Never hardcode API keys or secrets in any file
+- Always use TypeScript strict types - no any allowed
+- Use COLORS, SPACING, RADIUS, FONT_SIZE from src/constants/theme.ts always
+- Never use magic numbers for colors or spacing
+- Every screen must handle three states: loading, error, success
+- Every async function must be wrapped in try/catch
+- All hooks must be in src/hooks/ folder
+- All mock data must be in src/services/mockData.ts
+- Components must be in src/components/ and be fully typed with Props interface
+- Zustand store actions must be typed in StoreState interface
